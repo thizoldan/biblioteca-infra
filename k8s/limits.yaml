@@ -1,0 +1,30 @@
+apiVersion: v1
+kind: LimitRange
+metadata:
+  name: default-limits
+  namespace: biblioteca
+spec:
+  limits:
+  - type: Container
+    defaultRequest:
+      cpu: "100m"
+      memory: "128Mi"
+    default:
+      cpu: "200m"
+      memory: "256Mi"
+
+---
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: biblioteca-quota
+  namespace: biblioteca
+spec:
+  hard:
+    requests.cpu: "2"
+    requests.memory: "2Gi"
+    limits.cpu: "6"
+    limits.memory: "4Gi"
+    pods: "20"
+
+
