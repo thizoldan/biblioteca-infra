@@ -6,6 +6,8 @@ resources:
   - limits.yaml
   - api/deployment.yaml
   - api/service.yaml
+  - postgres/service.yaml
+  - postgres/statefulset.yaml
 
 configMapGenerator:
   - name: biblioteca-api-config
@@ -13,6 +15,10 @@ configMapGenerator:
     literals:
       - AMBIENTE=dev
       - VERSAO=estavel
+  - name: postgres-init
+    namespace: biblioteca
+    files:
+      - postgres/init.sql
 
 images:
   - name: biblioteca-api
