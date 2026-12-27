@@ -8,6 +8,9 @@ resources:
   - api/service.yaml
   - postgres/service.yaml
   - postgres/statefulset.yaml
+  - gateway/gateway.yaml
+  - gateway/httproute.yaml
+  - gateway/namespace.yaml
 
 configMapGenerator:
   - name: biblioteca-api-config
@@ -23,4 +26,4 @@ configMapGenerator:
 images:
   - name: biblioteca-api
     newName: ghcr.io/thizoldan/biblioteca-api
-    newTag: sha-5512508
+    newTag: sha-827ccf3

@@ -1,0 +1,17 @@
+service:
+  spec:
+    type: NodePort
+ports:
+  web:
+    nodePort: 30081
+providers:
+  kubernetesIngress:
+    enabled: false
+  kubernetesGateway:
+    enabled: true
+    statusAddress:
+      hostname: localhost
+      service:
+        enabled: false
+gateway:
+  enabled: false
