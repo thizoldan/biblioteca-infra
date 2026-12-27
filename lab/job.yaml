@@ -1,0 +1,16 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: processa-lote
+  namespace: biblioteca
+spec:
+  completions: 5       # quantas execuções com sucesso são necessárias
+  parallelism: 2       # quantos Pods ao mesmo tempo
+  backoffLimit: 3      # quantas falhas são toleradas
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: processador
+          image: busybox:1.36
+          command: ["sh", "-c", "echo Processando...; sleep 10; echo Sucesso"]
