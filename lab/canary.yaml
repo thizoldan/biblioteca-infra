@@ -1,0 +1,50 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: biblioteca-api-canary
+  namespace: biblioteca
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: biblioteca-api-canary }   # label diferente da estável
+  template:
+    metadata:
+      labels: { app: biblioteca-api-canary }
+    spec:
+      containers:
+        - name: api
+          image: ghcr.io/thizoldan/biblioteca-api:sha-827ccf3
+          ports: [{ containerPort: 8080 }]
+          env:
+            - { name: AMBIENTE, value: dev }
+            - { name: VERSAO, value: canary }
+          envFrom:
+            - secretRef: { name: biblioteca-db-secret }
+          readinessProbe:
+            httpGet: { path: /health, port: 8080 }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: biblioteca-api-canary
+  namespace: biblioteca
+spec:
+  selector: { app: biblioteca-api-canary }
+  ports:
+    - { port: 8080, targetPort: 8080 }
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: canary-info
+  namespace: biblioteca
+spec:
+  parentRefs:
+    - name: gateway-principal
+      namespace: network
+  rules:
+    - matches:
+        - path: { type: PathPrefix, value: /info }   # mais específica que "/", então vence
+      backendRefs:
+        - { name: biblioteca-api, port: 8080, weight: 90 }
+        - { name: biblioteca-api-canary, port: 8080, weight: 10 }
